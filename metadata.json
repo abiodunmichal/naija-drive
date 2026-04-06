@@ -1,0 +1,5 @@
+{
+  "name": "NaijaDrive - Affordable Cars in Nigeria",
+  "description": "Premium car dealership website optimized for Nigerian users. Find affordable, verified cars with easy financing and nationwide delivery.",
+  "requestFramePermissions": ["geolocation"]
+}
