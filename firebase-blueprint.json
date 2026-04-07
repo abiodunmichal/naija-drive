@@ -1,0 +1,33 @@
+{
+  "entities": {
+    "Car": {
+      "title": "Car",
+      "description": "A car listing in the dealership.",
+      "type": "object",
+      "properties": {
+        "brand": { "type": "string" },
+        "model": { "type": "string" },
+        "year": { "type": "number" },
+        "price": { "type": "number" },
+        "condition": { "type": "string", "enum": ["New", "Foreign Used", "Nigerian Used"] },
+        "transmission": { "type": "string", "enum": ["Automatic", "Manual"] },
+        "fuelType": { "type": "string", "enum": ["Petrol", "Diesel", "Hybrid"] },
+        "mileage": { "type": "number" },
+        "engine": { "type": "string" },
+        "images": { "type": "array", "items": { "type": "string" } },
+        "videoUrl": { "type": "string" },
+        "featured": { "type": "boolean" },
+        "description": { "type": "string" },
+        "location": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["brand", "model", "year", "price", "condition", "transmission", "fuelType", "mileage", "engine", "images", "description", "location"]
+    }
+  },
+  "firestore": {
+    "cars": {
+      "schema": "Car",
+      "description": "Collection of car listings."
+    }
+  }
+}

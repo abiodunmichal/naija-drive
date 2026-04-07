@@ -1,0 +1,84 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: cars
+    // Document ID: auto-generated
+    // Fields:
+    //   - brand: string (required) - Car brand (e.g., Toyota)
+    //   - model: string (required) - Car model (e.g., Camry)
+    //   - year: number (required) - Year of manufacture
+    //   - price: number (required) - Price in Naira
+    //   - condition: string (required, enum) - New, Foreign Used, Nigerian Used
+    //   - transmission: string (required, enum) - Automatic, Manual
+    //   - fuelType: string (required, enum) - Petrol, Diesel, Hybrid
+    //   - mileage: number (required) - Mileage in km
+    //   - engine: string (required) - Engine type
+    //   - images: list (required) - List of image URLs
+    //   - videoUrl: string (optional) - Video URL
+    //   - featured: bool (optional) - Whether to feature the car
+    //   - description: string (required) - Car description
+    //   - location: string (required) - Car location
+    //   - createdAt: timestamp (optional) - Creation timestamp
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+         (request.auth.token.email == "abiodunmichael909@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function isValidCar(data) {
+      return hasRequiredFields(['brand', 'model', 'year', 'price', 'condition', 'transmission', 'fuelType', 'mileage', 'engine', 'images', 'description', 'location']) &&
+        data.brand is string && data.brand.size() > 0 && data.brand.size() < 50 &&
+        data.model is string && data.model.size() > 0 && data.model.size() < 50 &&
+        data.year is number && data.year > 1900 && data.year < 2100 &&
+        data.price is number && data.price > 0 &&
+        data.condition in ['New', 'Foreign Used', 'Nigerian Used'] &&
+        data.transmission in ['Automatic', 'Manual'] &&
+        data.fuelType in ['Petrol', 'Diesel', 'Hybrid'] &&
+        data.mileage is number && data.mileage >= 0 &&
+        data.engine is string && data.engine.size() > 0 && data.engine.size() < 100 &&
+        data.images is list && data.images.size() > 0 && data.images.size() <= 10 &&
+        data.description is string && data.description.size() > 0 && data.description.size() < 2000 &&
+        data.location is string && data.location.size() > 0 && data.location.size() < 100 &&
+        (!('videoUrl' in data) || (data.videoUrl is string && data.videoUrl.size() < 500)) &&
+        (!('featured' in data) || data.featured is bool);
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /cars/{carId} {
+      allow read: if true; // Publicly readable
+      allow create: if isAdmin() && isValidCar(request.resource.data);
+      allow update: if isAdmin() && isValidCar(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow write: if isAdmin();
+    }
+  }
+}
